@@ -5,6 +5,7 @@
  * Eksenler: x sağa, z öne (izometrik kameraya) doğru. Yön açısı 0 iken +z'ye bakılır.
  */
 import type { Department } from '../../shared/events.ts';
+import type { Text } from '../../shared/i18n.ts';
 
 export type ZoneId = 'manager' | Department | 'tech' | 'coffee' | 'library' | 'lobby';
 export interface Rect { x0: number; z0: number; x1: number; z1: number }
@@ -15,7 +16,7 @@ export const WALL_HEIGHT = 2.3;
 export const SERVER_RACKS = 4;
 export const SLOTS_PER_RACK = 5;
 
-export interface Zone { id: ZoneId; title: string; rect: Rect; color: number }
+export interface Zone { id: ZoneId; title: Text; rect: Rect; color: number }
 
 export const ZONES: Record<ZoneId, Zone> = {
   manager: { id: 'manager', title: 'MÜDÜR', rect: { x0: -16, z0: -11, x1: -8.5, z1: -4 }, color: 0xe0a33c },
@@ -31,7 +32,7 @@ export const ZONES: Record<ZoneId, Zone> = {
 
 export const DEPARTMENTS: readonly Department[] = ['research', 'dev', 'design', 'qa'];
 
-export const DEPARTMENT_NAMES: Record<Department, string> = {
+export const DEPARTMENT_NAMES: Record<Department, Text> = {
   research: 'Araştırma', dev: 'Geliştirme', design: 'Tasarım', qa: 'QA',
 };
 

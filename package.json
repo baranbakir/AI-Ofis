@@ -1,7 +1,7 @@
 {
   "name": "ai-ofis",
   "description": "Watch your Claude Code session, subagents and commands live in a 3D isometric office.",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "license": "MIT",

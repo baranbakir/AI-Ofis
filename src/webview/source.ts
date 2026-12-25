@@ -1,4 +1,5 @@
 import { DEFAULT_PORT, type ClientMessage, type HostMessage } from '../shared/events.ts';
+import { t } from '../shared/i18n.ts';
 
 export type LinkState = 'off' | 'connecting' | 'on';
 
@@ -51,7 +52,7 @@ export class EventSourceLink implements OfficeSource {
     this.onLink('connecting');
     const socket = new WebSocket(this.room === null ? `ws://127.0.0.1:${this.port}` : `ws://${location.host}/?proje=${encodeURIComponent(this.room)}`);
     this.socket = socket;
-    socket.onopen = () => { this.retry = 0; this.onLink('on', `Canlı: 127.0.0.1:${this.port}`); this.requestSnapshot(); };
+    socket.onopen = () => { this.retry = 0; this.onLink('on', t('Canlı: {0}', `127.0.0.1:${this.port}`)); this.requestSnapshot(); };
     socket.onmessage = (e: MessageEvent<string>) => this.onMessage(JSON.parse(e.data) as HostMessage);
     socket.onclose = () => {
       if (this.socket !== socket || !this.wanted) return;

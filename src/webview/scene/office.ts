@@ -11,6 +11,7 @@ import {
   AnalysisBoard, StatusScreen, TerminalScreen, floorText, planks, techFloor, terrazzo, tiles,
 } from './textures.ts';
 import { mix, type Theme } from './theme.ts';
+import { t } from '../../shared/i18n.ts';
 
 export type Pick =
   | { type: 'actor'; id: string }
@@ -152,7 +153,7 @@ export class Office {
     }
     this.alertLight.intensity = waiting ? mix(3, 14, this.theme.t) * (0.4 + beat * 0.6) : 0;
     this.status.update(
-      d.session.active ? d.session.title : 'Açık oturum yok', look.text,
+      d.session.active ? d.session.title : t('Açık oturum yok'), t(look.text),
       d.decision?.title ?? d.managerLabel, `#${color.getHexString()}`,
     );
   }
@@ -207,7 +208,7 @@ export class Office {
       const [x, z, w] = place[zone];
       const dark = zone === 'tech' || zone === 'manager' || zone === 'library';
       const mat = new THREE.MeshBasicMaterial({
-        map: floorText(ZONES[zone].title, zone === 'lobby'), color: dark ? 0xf3ead9 : 0x4a4640, transparent: true, depthWrite: false,
+        map: floorText(t(ZONES[zone].title), zone === 'lobby'), color: dark ? 0xf3ead9 : 0x4a4640, transparent: true, depthWrite: false,
       });
       const h = w / 8;
       const mesh = this.plane({ x0: x - w / 2, x1: x + w / 2, z0: z - h / 2, z1: z + h / 2 }, 0.02, mat);

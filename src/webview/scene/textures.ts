@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Department } from '../../shared/events.ts';
 import type { TerminalLine } from '../simulation/director.ts';
+import { t, type Text } from '../../shared/i18n.ts';
 
 const FONT = 'system-ui, "Segoe UI", Roboto, sans-serif';
 const MONO = 'Consolas, Menlo, "DejaVu Sans Mono", monospace';
@@ -208,7 +209,7 @@ export function screenContent(dept: Department): THREE.CanvasTexture {
 }
 
 const TONES: Record<TerminalLine['tone'], string> = { command: '#e8f4ff', output: '#7f93a6', ok: '#58e08f', error: '#ff7b72' };
-const CHATTER = ['çözümleniyor…', 'okunuyor: src/', 'yazılıyor: dist/', 'bağlantı kuruldu', 'önbellek güncel', 'paketler denetleniyor', '128 modül işlendi', 'denetim sürüyor…'];
+const CHATTER: Text[] = ['çözümleniyor…', 'okunuyor: src/', 'yazılıyor: dist/', 'bağlantı kuruldu', 'önbellek güncel', 'paketler denetleniyor', '128 modül işlendi', 'denetim sürüyor…'];
 
 /** Gerçek komutları gösteren akan terminal. */
 export class TerminalScreen {
@@ -235,7 +236,7 @@ export class TerminalScreen {
     this.clock = 0;
     this.spinner++;
     if (busy && this.spinner % 5 === 0) {
-      this.extra.push({ text: CHATTER[(this.spinner / 5) % CHATTER.length], after: lines.length });
+      this.extra.push({ text: t(CHATTER[(this.spinner / 5) % CHATTER.length]), after: lines.length });
       if (this.extra.length > 10) this.extra.shift();
     }
     this.draw(lines, busy);
@@ -317,7 +318,7 @@ export class AnalysisBoard {
     ctx.fillStyle = `rgba(120,225,245,${0.35 + level * 0.65})`;
     ctx.font = `600 24px ${FONT}`;
     ctx.textBaseline = 'middle';
-    ctx.fillText(level > 0.4 ? 'ANALİZ SÜRÜYOR' : 'ANALİZ PANOSU', 22, 28);
+    ctx.fillText(level > 0.4 ? t('ANALİZ SÜRÜYOR') : t('ANALİZ PANOSU'), 22, 28);
     const pulse = (this.time * 0.45) % 1;
     for (const [i, n] of this.nodes.entries()) {
       for (const j of n.links) {

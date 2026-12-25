@@ -4,7 +4,13 @@
 
 A Claude Code plugin that shows your session, subagents and commands live in a 3D isometric office. It uses no external models, fonts or CDNs.
 
-"Ofis" is Turkish for "office". The text inside the office is currently in Turkish only.
+![The office by day: agents at their desks, a technician running tests](docs/office-day.jpg)
+
+![Night shift: the manager is waiting for a decision](docs/office-night.jpg)
+
+*Images from the built-in sample scenario.*
+
+"Ofis" is Turkish for "office". The interface is in English and Turkish.
 
 Using OpenChamber? See [AI Ofis for OpenChamber](https://github.com/baranbakir/ai-ofis-openchamber).
 
@@ -33,6 +39,8 @@ Start a new session and type:
 ```
 
 (*aç* means "open".) The office opens in the Claude app's browser pane or in your default browser. To watch a sample scenario, type `/ai-ofis:ac demo`.
+
+The office opens in Turkish if your browser is set to Turkish, otherwise in English. The **TR** / **EN** button at the top switches the language, and your choice is remembered.
 
 | In Claude Code | In the office |
 | --- | --- |
@@ -100,10 +108,11 @@ Behavior notes:
 | `npm test` | Simulation, pathfinding, bridge and JSONL tests |
 | `npm run typecheck` | TypeScript check |
 | `node scripts/e2e.mjs` | End-to-end browser test (needs `npm run dev` running, and Chrome) |
+| `node scripts/readme-shots.mjs` | Regenerates the images in `docs/` (same requirements) |
 
 ## Layout
 
-- `src/shared`: event schema and session snapshot
+- `src/shared`: event schema, session snapshot, and translations (`i18n.ts`)
 - `plugin`: the Claude Code plugin (hooks, `/ai-ofis:ac`, built interface)
 - `plugin/scripts/translate.mjs`: translates hooks into office events
 - `src/server`: local server, HTTP/WebSocket bridge, JSONL watcher
@@ -116,7 +125,7 @@ To add a room, door or desk, edit only `src/webview/scene/layout.ts`. The 3D mod
 
 ## Send your own events
 
-To try the office with another tool, run `npm run bridge` and `npm run dev` in separate terminals, press **Canlı köprüye bağlan** ("Connect to live bridge") on the page, and send events:
+To try the office with another tool, run `npm run bridge` and `npm run dev` in separate terminals, press **Connect to live bridge** on the page, and send events:
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:43123/events -Method Post -InFile examples/oturum.jsonl

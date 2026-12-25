@@ -15,8 +15,8 @@ const post = async (e) => { const r = await fetch(`http://127.0.0.1:${PORT}/even
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 const errors = [];
-const newPage = async (query) => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+const newPage = async (query, locale = 'tr-TR') => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, locale });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errors.push(m.text()); });
   await page.goto(`http://127.0.0.1:5178/${query}`);
@@ -96,6 +96,24 @@ const suites = {
     await page.getByText('20+5').waitFor();
     await page.keyboard.press('4'); await page.waitForTimeout(3500);
     await page.screenshot({ path: `${out}/e3-dolu-raf.png` });
+  },
+  async dil() {
+    // Türkçe olmayan tarayıcı İngilizce açılır; örnek senaryo boyunca ekranda Türkçe kalmaz.
+    const page = await newPage('?demo', 'de-DE');
+    const texts = () => page.evaluate(() => [document.querySelector('#app').innerText, ...[...document.querySelectorAll('#app [aria-label], #app [title]')].flatMap((e) => [e.ariaLabel, e.title])].join('\n').replaceAll('Türkçe', ''));
+    await page.evaluate(() => { window.app.speed = 8; });
+    for (const time of [12, 35, 52, 70, 88]) {
+      await page.waitForFunction((v) => window.app.demo.time > v, time, { timeout: 40000 });
+      assert.doesNotMatch(await texts(), /[çğıöşüÇĞİÖŞÜ]/);
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+    await page.getByRole('button', { name: 'Overview (1)' }).waitFor();
+    await page.getByRole('button', { name: 'Türkçe' }).click();
+    await page.getByRole('button', { name: 'Genel Bakış (1)' }).waitFor();
+    await page.reload();
+    await page.getByRole('button', { name: 'Genel Bakış (1)' }).waitFor();
+    await page.getByRole('button', { name: 'English' }).click();
+    await page.getByRole('button', { name: 'Overview (1)' }).waitFor();
   },
   async akis() {
     const page = await newPage('?demo');

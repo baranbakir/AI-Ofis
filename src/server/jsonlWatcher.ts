@@ -41,7 +41,7 @@ export class JsonlWatcher {
       if (size < this.offset) { this.offset = 0; this.rest = Buffer.alloc(0); }
       if (size > this.offset) this.read(size);
     } catch (e) {
-      this.onError(`JSONL okunamadı: ${(e as Error).message}`);
+      this.onError(`Could not read the JSONL file: ${(e as Error).message}`);
     }
   }
 
@@ -71,7 +71,7 @@ export class JsonlWatcher {
     if (!text) return;
     let value: unknown;
     try { value = JSON.parse(text); } catch {
-      this.onError(`JSONL satırı atlandı (geçersiz JSON): ${text.slice(0, 80)}`);
+      this.onError(`Skipped a JSONL line (invalid JSON): ${text.slice(0, 80)}`);
       return;
     }
     this.onLine(value);

@@ -18,7 +18,7 @@ if (!args.includes('--yalniz-adres')) {
   const [command, rest] = process.platform === 'win32' ? ['rundll32', ['url.dll,FileProtocolHandler', url]]
     : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
   const child = spawn(command, rest, { detached: true, stdio: 'ignore' });
-  child.on('error', () => console.log('Tarayıcı kendiliğinden açılamadı; adresi elle açın.'));
+  child.on('error', () => console.log('The browser could not be opened; open the address yourself.'));
   child.unref();
 }
 console.log(url);

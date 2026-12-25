@@ -1,4 +1,5 @@
 import { SERVER_RACKS, SLOTS_PER_RACK } from '../scene/layout.ts';
+import { t } from '../../shared/i18n.ts';
 
 export interface ServerUnit {
   id: string;
@@ -25,11 +26,11 @@ export class ServerPool {
     const existing = this.units.get(id);
     if (existing) {
       existing.label = label;
-      return this.touch(existing, 'Yeniden yapılandırıldı');
+      return this.touch(existing, t('Yeniden yapılandırıldı'));
     }
     const unit: ServerUnit = { id, label, slot: this.freeSlot(), activity: 0, lastEvent: '' };
     this.units.set(id, unit);
-    return this.touch(unit, unit.slot === null ? 'Kapasite dolu: yük paylaştırıldı' : 'Rafa takıldı');
+    return this.touch(unit, unit.slot === null ? t('Kapasite dolu: yük paylaştırıldı') : t('Rafa takıldı'));
   }
 
   pulse(id: string, label: string): ServerUnit | null {
@@ -43,7 +44,7 @@ export class ServerPool {
     this.units.delete(id);
     if (unit.slot !== null) {
       const waiting = [...this.units.values()].find((u) => u.slot === null);
-      if (waiting) { waiting.slot = unit.slot; this.touch(waiting, 'Boşalan yuvaya takıldı'); }
+      if (waiting) { waiting.slot = unit.slot; this.touch(waiting, t('Boşalan yuvaya takıldı')); }
     }
     return unit;
   }

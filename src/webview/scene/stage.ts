@@ -16,6 +16,7 @@ export class Stage {
   readonly scene = new THREE.Scene();
   readonly rig: CameraRig;
   private host: HTMLElement;
+  private observer: ResizeObserver;
   private composer: EffectComposer;
   private renderPass: RenderPass;
   private bloom: UnrealBloomPass;
@@ -83,8 +84,16 @@ export class Stage {
       this.bloom.strength = 0.55 * t;
     });
 
-    new ResizeObserver(() => this.resize()).observe(host);
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(host);
     this.resize();
+  }
+
+  dispose(): void {
+    this.observer.disconnect();
+    this.renderer.setAnimationLoop(null);
+    this.renderer.dispose();
+    this.renderer.forceContextLoss(); // Ekran kartındaki doku ve geometrileri de bırakır.
   }
 
   render(dt: number): void {

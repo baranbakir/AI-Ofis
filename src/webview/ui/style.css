@@ -145,6 +145,7 @@ button.link:hover { color: var(--ink); text-decoration: underline; }
   .bar { top: 102px; left: 12px; transform: none; gap: 6px; max-width: calc(100% - 24px); }
   .decision { top: 154px; }
   .cameras { bottom: 12px; left: 12px; transform: none; justify-content: flex-start; }
+  .cameras .btn { padding: 0 6px; font-size: 12px; }
   .feed, .feed:not(.closed) { bottom: 64px; }
   .feed:not(.closed) { left: 12px; width: auto; }
   .feed:not(.closed) .rows { max-height: 132px; }

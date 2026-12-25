@@ -17,6 +17,7 @@ import { STATE_NAMES, describe } from './ui/describe.ts';
 import { el } from './ui/dom.ts';
 import { Hud, type Detail } from './ui/hud.ts';
 import { Labels, actorColor } from './ui/labels.ts';
+import { getLang, localize, t } from '../shared/i18n.ts';
 
 const THEME_KEY = 'ai-ofis-theme';
 const VIEW_KEYS: ViewName[] = ['overview', 'manager', 'departments', 'tech', 'library', 'coffee'];
@@ -44,8 +45,12 @@ export class App {
   private time = 0;
   private uiClock = 0;
   private host: HTMLElement;
+  private root: HTMLElement;
+  private listeners = new AbortController();
 
-  constructor(root: HTMLElement, connect: SourceFactory) {
+  constructor(root: HTMLElement, connect: SourceFactory, switchLang?: () => void) {
+    document.documentElement.lang = getLang();
+    this.root = root;
     this.host = el('div', 'stage');
     root.append(this.host, this.labels.root);
     this.stage = new Stage(this.host, this.theme);
@@ -70,6 +75,7 @@ export class App {
       setLabels: (on) => { this.labels.enabled = on; },
       toggleLive: () => this.source.toggle(),
       clearSelection: () => this.select(null),
+      switchLang,
     });
     root.append(this.hud.root);
     this.stage.rig.insets = () => this.hud.insets();
@@ -84,7 +90,7 @@ export class App {
     this.bindInput();
     this.source = connect((m) => this.onHost(m), (state, text) => {
       const shown = { on: 'on', connecting: 'wait', off: 'off' } as const;
-      const fallback = { on: 'Canlı', connecting: 'Köprü aranıyor…', off: 'Canlı köprüye bağlan' };
+      const fallback = { on: t('Canlı'), connecting: t('Köprü aranıyor…'), off: t('Canlı köprüye bağlan') };
       this.hud.setConnection({ state: shown[state], text: text ?? fallback[state] });
     });
     if (new URLSearchParams(location.search).has('demo')) this.startDemo();
@@ -98,6 +104,13 @@ export class App {
       const dt = THREE.MathUtils.clamp(timer.getDelta(), 0, 0.1);
       this.frame(dt);
     });
+  }
+
+  /** Yazılar kurulurken çizildiği için dil değişince ofis bırakılıp yenisi kurulur. */
+  dispose(): void {
+    this.listeners.abort();
+    this.stage.dispose();
+    this.root.replaceChildren();
   }
 
   private frame(dt: number): void {
@@ -141,9 +154,10 @@ export class App {
 
   // --- Olay akışı ------------------------------------------------------------
 
-  private receive(e: OfficeEvent): void {
+  private receive(raw: OfficeEvent): void {
+    const e = localize(raw);
     this.director.apply(e);
-    const row = describe(e, (id) => this.director.actors.get(id)?.name ?? (id === 'tech' ? 'Analiz istasyonu' : id));
+    const row = describe(e, (id) => this.director.actors.get(id)?.name ?? (id === 'tech' ? t('Analiz istasyonu') : id));
     this.hud.log(row.icon, row.text, row.tone);
   }
 
@@ -155,7 +169,7 @@ export class App {
         else this.receive(m.event);
         break;
       case 'snapshot':
-        if (!this.demo.running) this.director.restore(m.events);
+        if (!this.demo.running) this.director.restore(m.events.map(localize));
         break;
     }
   }
@@ -207,7 +221,7 @@ export class App {
       if (e.key === 'Escape') this.select(null);
       const view = VIEW_KEYS[Number(e.key) - 1];
       if (view) this.stage.rig.fly(view);
-    });
+    }, { signal: this.listeners.signal });
   }
 
   private cast(clientX: number, clientY: number): Pick | null {
@@ -256,12 +270,12 @@ export class App {
     if (p.type === 'actor') {
       const a = d.actors.get(p.id);
       if (!a) return null;
-      const where = a.dept ? `${a.role} · ${DEPARTMENT_NAMES[a.dept]}` : a.role;
+      const where = a.dept ? `${a.role} · ${t(DEPARTMENT_NAMES[a.dept])}` : a.role;
       return {
         icon: a.kind === 'technician' ? 'terminal' : a.kind === 'archivist' ? 'book' : 'agent',
         title: a.name, subtitle: where, color: actorColor(a),
-        state: a === d.manager ? this.managerState() : STATE_NAMES[a.state],
-        rows: [['Aktif görev', a.task || 'Atanmış görev yok'], ['Son olay', a.lastEvent || 'Henüz olay yok']],
+        state: a === d.manager ? this.managerState() : t(STATE_NAMES[a.state]),
+        rows: [[t('Aktif görev'), a.task || t('Atanmış görev yok')], [t('Son olay'), a.lastEvent || t('Henüz olay yok')]],
       };
     }
     if (p.type === 'server') {
@@ -269,33 +283,33 @@ export class App {
       if (!u || u.slot === null) return null;
       return {
         icon: 'server', title: u.label, color: '#1f9fb8',
-        subtitle: `Raf ${Math.floor(u.slot / 5) + 1}, yuva ${(u.slot % 5) + 1}`,
-        state: u.activity > 0.05 ? 'Yoğun' : 'Çalışıyor',
-        rows: [['Son olay', u.lastEvent], ['Raf yükü', `%${Math.round(d.servers.heat * 100)}`]],
+        subtitle: t('Raf {0}, yuva {1}', Math.floor(u.slot / 5) + 1, (u.slot % 5) + 1),
+        state: u.activity > 0.05 ? t('Yoğun') : t('Çalışıyor'),
+        rows: [[t('Son olay'), u.lastEvent], [t('Raf yükü'), t('%{0}', Math.round(d.servers.heat * 100))]],
       };
     }
     const spot = SPOTS.get(p.id)!;
     const owner = [...d.actors.values()].find((a) => a.claims(p.id) && !a.leaving);
-    const titles: Partial<Record<SpotKind, string>> = { managerDesk: 'Müdür masası', bash: 'Terminal masası', analysis: 'Analiz istasyonu' };
+    const titles: Partial<Record<SpotKind, string>> = { managerDesk: t('Müdür masası'), bash: t('Terminal masası'), analysis: t('Analiz istasyonu') };
     const command = d.terminals.get(p.id)?.findLast((l) => l.tone === 'command')?.text;
     return {
       icon: spot.kind === 'bash' ? 'terminal' : 'desk',
-      title: titles[spot.kind] ?? `Masa ${p.id.split('-')[1]}`,
-      subtitle: ZONES[spot.zone].title.toLocaleLowerCase('tr').replace(/(^|\s)\S/g, (c) => c.toLocaleUpperCase('tr')).replace('Qa', 'QA'),
+      title: titles[spot.kind] ?? t('Masa {0}', p.id.split('-')[1]),
+      subtitle: t(ZONES[spot.zone].title).toLocaleLowerCase(getLang()).replace(/(^|\s)\S/g, (c) => c.toLocaleUpperCase(getLang())).replace('Qa', 'QA'),
       color: `#${ZONES[spot.zone].color.toString(16).padStart(6, '0')}`,
-      state: owner ? `${owner.name}: ${STATE_NAMES[owner.state]}` : 'Boş',
-      rows: [['Aktif görev', owner?.task ?? ''], ['Son komut', command ?? ''], ['Son olay', owner?.lastEvent ?? '']],
+      state: owner ? `${owner.name}: ${t(STATE_NAMES[owner.state])}` : t('Boş'),
+      rows: [[t('Aktif görev'), owner?.task ?? ''], [t('Son komut'), command ?? ''], [t('Son olay'), owner?.lastEvent ?? '']],
     };
   }
 
   private managerState(): string {
-    return { idle: 'Boşta', planning: 'Planlıyor', delegating: 'Görev dağıtıyor', waiting_decision: 'Büyük karar bekliyor' }[this.director.managerState];
+    return { idle: t('Boşta'), planning: t('Planlıyor'), delegating: t('Görev dağıtıyor'), waiting_decision: t('Büyük karar bekliyor') }[this.director.managerState];
   }
 
   private refresh(): void {
     const d = this.director;
     this.hud.setCounts(d.servers.units.size, d.servers.overflow, d.activeAgents);
-    this.hud.setSession(d.session.active ? d.session.title : 'Açık oturum yok');
+    this.hud.setSession(d.session.active ? d.session.title : t('Açık oturum yok'));
     this.hud.setDecision(d.decision);
     if (this.selected) {
       const detail = this.detail(this.selected);

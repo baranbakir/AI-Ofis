@@ -7,6 +7,7 @@ import {
 import { Actor, type ActorKind, type Step } from './actor.ts';
 import { NavGrid } from './nav.ts';
 import { ServerPool } from './serverPool.ts';
+import { t } from '../../shared/i18n.ts';
 
 /** Görünümün tek seferlik efektleri. */
 export type Fx =
@@ -48,7 +49,7 @@ export class Director {
   private instant = false;
 
   constructor() {
-    this.manager = new Actor({ id: MANAGER_ID, kind: 'manager', name: 'Müdür', role: 'Oturum yöneticisi', dept: null }, 'mgr-desk', this.nav);
+    this.manager = new Actor({ id: MANAGER_ID, kind: 'manager', name: t('Müdür'), role: t('Oturum yöneticisi'), dept: null }, 'mgr-desk', this.nav);
     this.actors.set(MANAGER_ID, this.manager);
     this.setManager('idle');
     this.manager.settle();
@@ -110,9 +111,9 @@ export class Director {
       case 'session_start': {
         this.endSession();
         for (const id of [...this.servers.units.keys()]) this.removeServer(id);
-        this.session = { active: true, title: e.title ?? 'Yeni oturum' };
+        this.session = { active: true, title: e.title ?? t('Yeni oturum') };
         this.manager.task = this.session.title;
-        this.manager.lastEvent = 'Oturum başladı';
+        this.manager.lastEvent = t('Oturum başladı');
         break;
       }
       case 'session_title':
@@ -122,7 +123,7 @@ export class Director {
         break;
       case 'session_end':
         this.endSession();
-        this.manager.lastEvent = e.summary ?? 'Oturum bitti';
+        this.manager.lastEvent = e.summary ?? t('Oturum bitti');
         break;
       case 'manager_state':
         if (e.state !== 'waiting_decision') this.decision = null;
@@ -137,7 +138,7 @@ export class Director {
         const to = e.toId === MANAGER_ID ? this.manager : this.ensureAgent(e.toId);
         const from = this.actors.get(e.fromId) ?? this.manager;
         to.task = e.title;
-        to.lastEvent = `Görev alındı: ${e.title}`;
+        to.lastEvent = t('Görev alındı: {0}', e.title);
         this.delegators.set(to.id, from.id);
         this.fx({ type: 'packet', kind: 'task', from: this.anchor(from), to: this.anchor(to) });
         break;
@@ -296,7 +297,7 @@ export class Director {
     const { worker, command } = job;
     worker.actor.lastEvent = `${{ running: '$', done: '✓', error: '✗' }[e.status]} ${command}`;
     if (e.status === 'running') return;
-    this.print(worker, e.status === 'done' ? { text: '✓ tamamlandı', tone: 'ok' } : { text: '✗ hata ile çıktı', tone: 'error' });
+    this.print(worker, e.status === 'done' ? { text: t('✓ tamamlandı'), tone: 'ok' } : { text: t('✗ hata ile çıktı'), tone: 'error' });
     worker.jobs.delete(e.id);
     this.jobs.delete(e.id);
   }
@@ -325,8 +326,8 @@ export class Director {
   private hire(kind: Extract<ActorKind, 'technician' | 'analyst' | 'archivist'>): Worker {
     const n = this.serial++;
     const taken = new Set(this.workers.map((w) => w.actor.name));
-    const titles = { technician: 'Bash teknisyeni', analyst: 'Analiz uzmanı', archivist: 'Arşiv görevlisi' };
-    const names = { technician: TECH_NAMES.find((t) => !taken.has(t)) ?? 'Teknisyen', analyst: 'Analist', archivist: 'Arşivci' };
+    const titles = { technician: t('Bash teknisyeni'), analyst: t('Analiz uzmanı'), archivist: t('Arşiv görevlisi') };
+    const names = { technician: TECH_NAMES.find((t) => !taken.has(t)) ?? t('Teknisyen'), analyst: t('Analist'), archivist: t('Arşivci') };
     const actor = new Actor({ id: `~${kind}-${n}`, kind, name: names[kind], role: titles[kind], dept: null }, 'service', this.nav);
     this.actors.set(actor.id, actor);
     const worker: Worker = { actor, desk: null, jobs: new Set(), worked: 0 };
@@ -348,8 +349,8 @@ export class Director {
     const worker = technicians.find((w) => !w.desk && w.actor.state !== 'WORKING')
       ?? (technicians.length < MAX_TECHNICIANS ? this.hire('technician') : null);
     if (!worker) return;
-    worker.actor.task = `Sunucu kurulumu: ${e.label}`;
-    worker.actor.lastEvent = `Sisteme eklendi: ${e.label}`;
+    worker.actor.task = t('Sunucu kurulumu: {0}', e.label);
+    worker.actor.lastEvent = t('Sisteme eklendi: {0}', e.label);
     const rack = `rack-${Math.floor(unit.slot / SLOTS_PER_RACK) + 1}`;
     worker.actor.run([
       { spot: rack, walkState: 'WALKING', state: 'WORKING', pose: 'install', duration: 3.2 },
@@ -376,7 +377,7 @@ export class Director {
     if (this.analystTargets.size) {
       analyst ??= this.hire('analyst');
       analyst.actor.thinking = true;
-      analyst.actor.task = summary ?? 'Akıl yürütme';
+      analyst.actor.task = summary ?? t('Akıl yürütme');
       analyst.actor.lastEvent = analyst.actor.task;
       this.go(analyst.actor, [{ spot: 'analysis', walkState: 'WALKING_TO_DESK', state: 'WORKING', pose: 'type' }]);
     } else if (analyst) {
@@ -393,14 +394,14 @@ export class Director {
     const agent = this.actors.get(id);
     if (agent?.kind === 'subagent') {
       const working = agent.state === 'WORKING' || agent.state === 'THINKING' || agent.state === 'WALKING_TO_DESK';
-      agent.lastEvent = `Arşivlendi: ${title}`;
+      agent.lastEvent = t('Arşivlendi: {0}', title);
       agent.thinking = false;
       agent.run([...this.archivePlan(agent), ...(working ? [this.deskStep(agent)] : [])], () => agent.leave('entrance'));
       return;
     }
     if (this.workers.filter((w) => w.actor.kind === 'archivist').length >= MAX_ARCHIVISTS) return;
     const { actor } = this.hire('archivist');
-    actor.task = `Arşivleme: ${title}`;
+    actor.task = t('Arşivleme: {0}', title);
     actor.lastEvent = title;
     actor.run(this.archivePlan(actor), () => actor.leave('service'));
   }

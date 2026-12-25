@@ -120,7 +120,7 @@ export class EventBridge {
       res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify(body) + '\n');
     };
-    if (!isLocal(req)) return reply(403, { ok: false, error: 'Yalnızca yerel istemciler kabul edilir.' });
+    if (!isLocal(req)) return reply(403, { ok: false, error: 'Only local clients are accepted.' });
 
     if (req.headers.origin) {
       res.setHeader('access-control-allow-origin', req.headers.origin);
@@ -132,8 +132,8 @@ export class EventBridge {
     if (this.site && req.method === 'GET' && FILES[route]) return this.serve(this.site, req, res, FILES[route]);
     if (this.site && req.method === 'POST' && route === '/kapat' && !req.headers.origin) { reply(200, { ok: true }); this.site.quit(); return; }
     if (req.method === 'GET' && (route === '/' || route === '/health')) return reply(200, { ok: true, app: 'ai-ofis', version: this.site?.version });
-    if (route !== '/events') return reply(404, { ok: false, error: 'POST /events kullanın.' });
-    if (req.method !== 'POST') return reply(405, { ok: false, error: 'POST /events kullanın.' });
+    if (route !== '/events') return reply(404, { ok: false, error: 'Use POST /events.' });
+    if (req.method !== 'POST') return reply(405, { ok: false, error: 'Use POST /events.' });
 
     const chunks: Buffer[] = [];
     let size = 0;
@@ -142,7 +142,7 @@ export class EventBridge {
       if (size <= MAX_BODY) chunks.push(chunk);
     });
     req.on('end', () => {
-      if (size > MAX_BODY) return reply(413, { ok: false, error: 'İstek gövdesi 256 KB sınırını aşıyor.' });
+      if (size > MAX_BODY) return reply(413, { ok: false, error: 'The request body exceeds the 256 KB limit.' });
       const parsed = parseBody(Buffer.concat(chunks).toString('utf8'));
       if (!parsed.ok) return reply(400, { ok: false, error: parsed.error });
       const hub = this.hubFor(roomIn(req));
@@ -163,7 +163,7 @@ type Body = { ok: true; items: unknown[] } | { ok: false; error: string };
 /** Tek nesne, nesne dizisi ya da satır satır JSON (JSONL) kabul eder. */
 export function parseBody(text: string): Body {
   const trimmed = text.replace(/^\uFEFF/, '').trim();
-  if (!trimmed) return { ok: false, error: 'Boş gövde.' };
+  if (!trimmed) return { ok: false, error: 'Empty body.' };
   try {
     const value: unknown = JSON.parse(trimmed);
     return { ok: true, items: Array.isArray(value) ? value : [value] };
@@ -171,7 +171,7 @@ export function parseBody(text: string): Body {
     try {
       return { ok: true, items: trimmed.split(/\r?\n/).filter((l) => l.trim()).map((l) => JSON.parse(l) as unknown) };
     } catch {
-      return { ok: false, error: 'Geçersiz JSON.' };
+      return { ok: false, error: 'Invalid JSON.' };
     }
   }
 }

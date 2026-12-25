@@ -52,5 +52,5 @@ export async function ensureServer(data) {
     const next = readServer(data);
     if (next && next.version === version() && await healthy(next)) return { port: next.port, started: true };
   }
-  throw new Error('Ofis sunucusu başlatılamadı.');
+  throw new Error('The office server could not be started.');
 }

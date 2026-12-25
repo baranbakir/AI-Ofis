@@ -4,6 +4,12 @@
 
 Claude Code oturumunuzu, alt ajanlarınızı ve komutlarınızı 3D izometrik bir ofiste canlı gösteren Claude Code eklentisi. Harici model, font veya CDN kullanmaz.
 
+![Gündüz ofis: ajanlar masalarında, bir teknisyen testleri çalıştırıyor](docs/ofis-gunduz.jpg)
+
+![Gece mesaisi: Müdür karar bekliyor](docs/ofis-gece.jpg)
+
+*Görseller, yerleşik örnek senaryodan.*
+
 OpenChamber kullanıyorsanız: [OpenChamber için AI Ofis](https://github.com/baranbakir/ai-ofis-openchamber).
 
 ## Kur
@@ -31,6 +37,8 @@ Yeni bir oturum başlatın ve şunu yazın:
 ```
 
 Ofis, Claude uygulamasının tarayıcı panelinde ya da varsayılan tarayıcınızda açılır. Örnek senaryoyu görmek için `/ai-ofis:ac demo` yazın.
+
+Tarayıcınız Türkçeyse ofis Türkçe, değilse İngilizce açılır. Üstteki **EN** / **TR** düğmesi dili değiştirir ve seçiminizi hatırlar.
 
 | Claude Code'da | Ofiste |
 | --- | --- |
@@ -98,10 +106,11 @@ Davranış notları:
 | `npm test` | Simülasyon, yol bulma, köprü ve JSONL testleri |
 | `npm run typecheck` | TypeScript denetimi |
 | `node scripts/e2e.mjs` | Tarayıcıda uçtan uca test (`npm run dev` açıkken, Chrome gerekir) |
+| `node scripts/readme-shots.mjs` | `docs/` içindeki görselleri yeniden üretir (aynı koşullarla) |
 
 ## Yapı
 
-- `src/shared`: olay şeması ve oturum özeti
+- `src/shared`: olay şeması, oturum özeti ve çeviriler (`i18n.ts`)
 - `plugin`: Claude Code eklentisi (hook'lar, `/ai-ofis:ac`, derlenmiş arayüz)
 - `plugin/scripts/translate.mjs`: hook → ofis olayı çevirmeni
 - `src/server`: yerel sunucu, HTTP/WebSocket köprüsü, JSONL izleyici

@@ -1,7 +1,7 @@
 {
   "name": "ai-ofis",
   "displayName": "AI Ofis",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Watch your Claude Code session, subagents and commands live in a 3D isometric office.",
   "license": "MIT",
   "repository": "https://github.com/baranbakir/AI-Ofis",
