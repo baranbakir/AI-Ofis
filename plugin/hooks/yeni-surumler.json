@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/hook.mjs",
+              "${CLAUDE_PLUGIN_DATA}"
+            ],
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

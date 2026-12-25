@@ -1,0 +1,9 @@
+{"type":"session_start","title":"Örnek oturum"}
+{"type":"manager_state","state":"delegating","label":"Ekip kuruluyor"}
+{"type":"agent_spawn","id":"a1","name":"Ada","role":"Araştırmacı","department":"research"}
+{"type":"agent_spawn","id":"a2","name":"Kerem","role":"Geliştirici","department":"dev"}
+{"type":"task_delegate","fromId":"manager","toId":"a1","title":"Belgeleri tara"}
+{"type":"task_delegate","fromId":"manager","toId":"a2","title":"Yeni uç noktayı yaz"}
+{"type":"thinking","targetId":"a1","active":true,"summary":"Kaynaklar karşılaştırılıyor"}
+{"type":"tool_bash","id":"b1","command":"npm test","status":"running"}
+{"type":"tool_system","id":"s1","label":"postgres","action":"add_server"}

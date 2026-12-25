@@ -1,0 +1,27 @@
+{
+  "name": "ai-ofis",
+  "description": "Watch your Claude Code session, subagents and commands live in a 3D isometric office.",
+  "version": "0.3.1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": "https://github.com/baranbakir/AI-Ofis",
+  "scripts": {
+    "dev": "vite",
+    "bridge": "node scripts/bridge.ts",
+    "build": "vite build && esbuild src/server/server.ts --bundle --platform=node --format=esm --target=node20 --external:bufferutil --external:utf-8-validate \"--banner:js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --minify --outfile=plugin/scripts/server.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/three": "^0.188.0",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "ws": "^8.23.4"
+  }
+}

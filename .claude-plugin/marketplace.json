@@ -1,0 +1,12 @@
+{
+  "name": "ai-ofis",
+  "owner": { "name": "AI Ofis" },
+  "description": "A live 3D office for Claude Code sessions.",
+  "plugins": [
+    {
+      "name": "ai-ofis",
+      "source": "./plugin",
+      "description": "Watch your Claude Code session, subagents and commands live in a 3D isometric office."
+    }
+  ]
+}
